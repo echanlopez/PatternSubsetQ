@@ -3,6 +3,14 @@ message: "If you use this software, please cite it as below."
 title: "PatternSubsetQ: Certified Inclusion of Wolfram Language Patterns and Audit of Rules"
 type: software
 version: 1.0.0
+doi: 10.5281/zenodo.25614046
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25614045
+    description: Concept DOI (all versions)
+  - type: doi
+    value: 10.5281/zenodo.25614046
+    description: Version 1.0.0
 date-released: 2026-12-24
 license: MIT
 repository-code: "https://github.com/echanlopez/PatternSubsetQ"

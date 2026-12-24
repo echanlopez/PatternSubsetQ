@@ -1,6 +1,7 @@
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Release](https://img.shields.io/github/v/release/echanlopez/PatternSubsetQ)
 ![Wolfram Language](https://img.shields.io/badge/Wolfram%20Language-15.0%2B-red.svg)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614045.svg)](https://doi.org/10.5281/zenodo.25614045)
 
 # PatternSubsetQ
 Certified inclusion of Wolfram Language patterns, with an audit of rule lists and definitions.
@@ -9,7 +10,7 @@ Certified inclusion of Wolfram Language patterns, with an audit of rule lists an
 >
 > The same engine **audits rules and definitions**. It finds rules that can never be used, cases that no rule handles, and pairs of rules whose order matters, each with a proof or a witness.
 >
-> **Project status:** *Version 1.0.0, research software.* The paclet has 5 documented functions, a guide page, a tech note on the theory, an executable example notebook and a test suite. Its results refer to **canonical expressions**; the exact scope is given in [Domain of Validity](#-domain-of-validity).
+> **Project status:** *Version 1.0.0, research software archived on Zenodo, [doi:10.5281/zenodo.25614045](https://doi.org/10.5281/zenodo.25614045).* The paclet has 5 documented functions, a guide page, a tech note on the theory, an executable example notebook and a test suite. Its results refer to **canonical expressions**; the exact scope is given in [Domain of Validity](#-domain-of-validity).
 
 ___
 
@@ -337,9 +338,13 @@ If you use this software in academic work, please cite the software release:
   title     = {PatternSubsetQ: Certified Inclusion of Wolfram Language Patterns and Audit of Rules},
   version   = {1.0.0},
   year      = {2026},
-  url       = {https://github.com/echanlopez/PatternSubsetQ}
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25614046},
+  url       = {https://doi.org/10.5281/zenodo.25614046}
 }
 ```
+
+To cite every version at once, use the concept DOI [10.5281/zenodo.25614045](https://doi.org/10.5281/zenodo.25614045), which always resolves to the latest release.
 
 ## 📋 Development
 
