@@ -1,0 +1,1329 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     48373,       1319]
+NotebookOptionsPosition[     40119,       1132]
+NotebookOutlinePosition[     40565,       1150]
+CellTagsIndexPosition[     40522,       1147]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Auditing Rules and Definitions with PatternSubsetQ", "Title",
+ CellID->146044576,ExpressionUUID->"60df8712-f083-ee4d-bd9d-50019d4520f6"],
+
+Cell["\<\
+Dead rules, missing cases and rule order, with proofs and witnesses\
+\>", "Subtitle",
+ CellID->147514677,ExpressionUUID->"adb45f6e-182c-084f-86a2-3eb4970f9a01"],
+
+Cell["E. Chan-L\[OAcute]pez", "Author",
+ CellID->684799884,ExpressionUUID->"3583f1af-44e9-4a47-a797-6d5ce4872d01"],
+
+Cell[CellGroupData[{
+
+Cell["Introduction", "Section",
+ CellID->95695206,ExpressionUUID->"45224e9a-c8e9-c542-a228-293c8744da99"],
+
+Cell["\<\
+A list of rules is applied from the first to the last: the first rule that \
+matches decides. This simple convention hides three kinds of mistakes. A rule \
+can be dead, because the earlier ones take all of its cases. A case can be \
+missing, because no rule handles it. And the order of two rules can matter \
+without anyone having noticed.\
+\>", "Text",
+ CellID->134411200,ExpressionUUID->"f959d0b0-665a-bd41-8265-b1cc59018070"],
+
+Cell[TextData[{
+ "The question behind the three is the same: whether the expressions that \
+match a pattern are among those that match other patterns. ",
+ Cell[BoxData[
+  ButtonBox["PatternSubsetQ",
+   BaseStyle->"Link",
+   ButtonData->"paclet:EChanLopez/PatternSubsetQ/ref/PatternSubsetQ"]], 
+  "InlineFormula",ExpressionUUID->"19eb9d7d-9180-2f42-b1b7-43c03866976e"],
+ " answers it for canonical expressions, and ",
+ Cell[BoxData[
+  ButtonBox["RuleAudit",
+   BaseStyle->"Link",
+   ButtonData->"paclet:EChanLopez/PatternSubsetQ/ref/RuleAudit"]], 
+  "InlineFormula",ExpressionUUID->"93257ad6-9f9b-fb4c-a80d-f838a923908e"],
+ " applies the answer to rules and definitions."
+}], "Text",
+ CellID->234904720,ExpressionUUID->"635d0b94-6ccd-a14b-8bca-d27ad97049e4"],
+
+Cell[BoxData[
+ RowBox[{"Needs", "[", "\"\<EChanLopez`PatternSubsetQ`\>\"", "]"}]], "Input",
+ CellLabel->"In[1]:=",
+ CellID->931566015,ExpressionUUID->"d13aabc1-e14a-5d4b-9cdc-fbd7e53b9fc2"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["A translator with two mistakes", "Section",
+ CellID->480782006,ExpressionUUID->"e2404b89-7e04-a046-ba61-a74caafe2320"],
+
+Cell[TextData[{
+ "The code generator of a translator receives expression trees made of \
+numbers, symbols, sums ",
+ Cell[BoxData[
+  RowBox[{"add", "[", "...", "]"}]], "InlineFormula",ExpressionUUID->
+  "bbf33099-812f-1547-9e30-107ab77eb99c"],
+ " and products ",
+ Cell[BoxData[
+  RowBox[{"mul", "[", "...", "]"}]], "InlineFormula",ExpressionUUID->
+  "5423fe6c-9785-0847-8f12-e84571548f4e"],
+ ". A first version is:"
+}], "Text",
+ CellID->769978585,ExpressionUUID->"1850712d-6943-a943-93ce-efb3a994d86e"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", 
+    RowBox[{"x_", "?", "NumberQ"}], "]"}], ":=", 
+   RowBox[{"num", "[", "x", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", "r_Rational", "]"}], ":=", 
+   RowBox[{"frac", "[", "r", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", "s_Symbol", "]"}], ":=", 
+   RowBox[{"var", "[", "s", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", 
+    RowBox[{"add", "[", 
+     RowBox[{"x_", ",", "y__"}], "]"}], "]"}], ":=", 
+   RowBox[{"sum", "[", 
+    RowBox[{"x", ",", "y"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", 
+    RowBox[{"mul", "[", 
+     RowBox[{"x_", ",", "y_"}], "]"}], "]"}], ":=", 
+   RowBox[{"product", "[", 
+    RowBox[{"x", ",", "y"}], "]"}]}], ";"}]}], "Input",
+ CellLabel->"In[1]:=",
+ CellID->930480991,ExpressionUUID->"f35b049c-b2d9-2e48-9b21-5cb7170a0868"],
+
+Cell["It works on the first examples that come to mind:", "Text",
+ CellID->974767473,ExpressionUUID->"ea518a9a-2e88-5f42-9c54-232f322396ad"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"emit", "/@", 
+  RowBox[{"{", 
+   RowBox[{"3", ",", "2.5", ",", "a", ",", 
+    RowBox[{"add", "[", 
+     RowBox[{"a", ",", "b", ",", "1"}], "]"}], ",", 
+    RowBox[{"mul", "[", 
+     RowBox[{"a", ",", "2"}], "]"}]}], "}"}]}]], "Input",
+ CellLabel->"In[2]:=",
+ CellID->140938671,ExpressionUUID->"16652552-2b4d-7347-808e-e142c0c69e06"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"num", "[", "3", "]"}], ",", 
+   RowBox[{"num", "[", "2.5`", "]"}], ",", 
+   RowBox[{"var", "[", "a", "]"}], ",", 
+   RowBox[{"sum", "[", 
+    RowBox[{"a", ",", "b", ",", "1"}], "]"}], ",", 
+   RowBox[{"product", "[", 
+    RowBox[{"a", ",", "2"}], "]"}]}], "}"}]], "Output",
+ CellLabel->"Out[2]=",
+ CellID->834064535,ExpressionUUID->"7d9656cf-72d7-1547-8734-dea640a1f48c"]
+}, Open  ]],
+
+Cell["\<\
+The generator should write fractions separately, but it does not:\
+\>", "Text",
+ CellID->729429027,ExpressionUUID->"fde993f6-928b-e845-a71a-7da46e3ed398"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"emit", "[", 
+  RowBox[{"1", "/", "2"}], "]"}]], "Input",
+ CellLabel->"In[3]:=",
+ CellID->829144722,ExpressionUUID->"f2974277-f8f6-b04d-8b6b-c6a617baa00a"],
+
+Cell[BoxData[
+ RowBox[{"num", "[", 
+  FractionBox["1", "2"], "]"}]], "Output",
+ CellLabel->"Out[3]=",
+ CellID->360718138,ExpressionUUID->"ae9aabca-1297-644b-a9ee-b9a745ededf3"]
+}, Open  ]],
+
+Cell[TextData[{
+ "The kernel sorts definitions by generality when it can compare them. Here \
+it cannot: it does not know that every rational number satisfies ",
+ Cell[BoxData[
+  ButtonBox["NumberQ",
+   BaseStyle->"Link",
+   ButtonData->"paclet:ref/NumberQ"]], "InlineFormula",ExpressionUUID->
+  "a0046301-ff01-7c46-9e21-3fc8269df961"],
+ ", so the definitions stay in the order in which they were given:"
+}], "Text",
+ CellID->9490399,ExpressionUUID->"25ddf921-63eb-134c-b9f8-2bbc182685cf"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Internal`ComparePatterns", "[", 
+  RowBox[{"r_Rational", ",", 
+   RowBox[{"x_", "?", "NumberQ"}]}], "]"}]], "Input",
+ CellLabel->"In[4]:=",
+ CellID->535631270,ExpressionUUID->"3535ca41-625a-f84e-9d90-a72bf5b350b9"],
+
+Cell[BoxData["\<\"Incomparable\"\>"], "Output",
+ CellLabel->"Out[4]=",
+ CellID->621344277,ExpressionUUID->"51bea4bc-43d8-1446-b698-435bd4712d00"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"DownValues", "[", "emit", "]"}], "[", 
+  RowBox[{"[", 
+   RowBox[{"All", ",", "1"}], "]"}], "]"}]], "Input",
+ CellLabel->"In[5]:=",
+ CellID->220757190,ExpressionUUID->"66db80a2-9cf1-1346-ae74-ae39a77288c7"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"HoldPattern", "[", 
+    RowBox[{"emit", "[", 
+     RowBox[{"x_", "?", "NumberQ"}], "]"}], "]"}], ",", 
+   RowBox[{"HoldPattern", "[", 
+    RowBox[{"emit", "[", "r_Rational", "]"}], "]"}], ",", 
+   RowBox[{"HoldPattern", "[", 
+    RowBox[{"emit", "[", "s_Symbol", "]"}], "]"}], ",", 
+   RowBox[{"HoldPattern", "[", 
+    RowBox[{"emit", "[", 
+     RowBox[{"add", "[", 
+      RowBox[{"x_", ",", "y__"}], "]"}], "]"}], "]"}], ",", 
+   RowBox[{"HoldPattern", "[", 
+    RowBox[{"emit", "[", 
+     RowBox[{"mul", "[", 
+      RowBox[{"x_", ",", "y_"}], "]"}], "]"}], "]"}]}], "}"}]], "Output",
+ CellLabel->"Out[5]=",
+ CellID->172623851,ExpressionUUID->"e1d00fa5-1609-4d4c-a7c7-9db36b940cfb"]
+}, Open  ]],
+
+Cell["\<\
+The audit finds this mistake, with a proof, and a second one, with a witness:\
+\>", "Text",
+ CellID->42397308,ExpressionUUID->"5fd6eeb0-3f98-b540-abd2-aab8ba9d0bcc"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"RuleAuditPlot", "[", 
+  RowBox[{"emit", ",", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"_", "?", "NumberQ"}], "|", "_Symbol", "|", 
+     RowBox[{"add", "[", 
+      RowBox[{"_", ",", "__"}], "]"}], "|", 
+     RowBox[{"mul", "[", 
+      RowBox[{"_", ",", "__"}], "]"}]}], "}"}]}], "]"}]], "Input",
+ CellLabel->"In[6]:=",
+ CellID->977961881,ExpressionUUID->"35f11d73-5b80-2549-a3f0-a8a9ac368719"],
+
+Cell[BoxData[
+ GraphicsBox[{
+   {GrayLevel[0.72], AbsoluteThickness[1], 
+    BezierCurveBox[{{-0.22, -1}, {-0.55, -1}, {-0.55, -2}, {-0.22, -2}}]}, 
+   {RGBColor[0.8, 0.24, 0.16], AbsoluteThickness[2], 
+    Arrowheads[{{0.022, 0.93}}], 
+    ArrowBox[BezierCurveBox[{{-0.22, -2}, {-0.55, -2}, {-0.55, -1}, {-0.22, \
+-1}}]]}, {
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -1}, 0.2], InsetBox[
+      StyleBox["1",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -1}], InsetBox[
+      TemplateBox[{
+        StyleBox[
+        "\"emit[(x_)?NumberQ]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. emit[5]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -1}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.8, 0.24, 0.16], DiskBox[{0, -2}, 0.2], InsetBox[
+      StyleBox["2",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -2}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"emit[r_Rational]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.55], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"covered by 1\"", 11, Italic, 
+         RGBColor[0.8, 0.24, 0.16], StripOnInput -> False]},
+       "RowDefault"], {0.4, -2}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -3}, 0.2], InsetBox[
+      StyleBox["3",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -3}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"emit[s_Symbol]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. emit[z]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -3}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -4}, 0.2], InsetBox[
+      StyleBox["4",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -4}], InsetBox[
+      TemplateBox[{
+        StyleBox[
+        "\"emit[add[x_, y__]]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. emit[add[add, add]]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -4}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -5}, 0.2], InsetBox[
+      StyleBox["5",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -5}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"emit[mul[x_, y_]]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. emit[mul[add, add]]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -5}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}}, 
+   {RGBColor[0.8, 0.24, 0.16], CircleBox[{0, -6}, 0.2], InsetBox[
+     StyleBox["\<\"not covered: emit[mul[add, add, add]]\"\>",
+      StripOnInput->False,
+      FontSize->12,
+      FontWeight->Bold], {0.4, -6}, NCache[
+     ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}},
+  AspectRatio->Automatic,
+  ImageSize->393,
+  PlotRange->{{-1., 7.187499999999998}, {-6, -1}},
+  PlotRangePadding->{{0, 0}, {0.35, 0.35}}]], "Output",
+ CellLabel->"Out[6]=",
+ CellID->439679172,ExpressionUUID->"e88f2ab0-6a70-974a-beb1-4696b20eb51e"]
+}, Open  ]],
+
+Cell["The witness is a tree that the generator leaves unevaluated:", "Text",
+ CellID->455488539,ExpressionUUID->"c33d6a1d-2678-5f4b-85b9-17886338c074"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"emit", "[", 
+  RowBox[{"mul", "[", 
+   RowBox[{"a", ",", "b", ",", "c"}], "]"}], "]"}]], "Input",
+ CellLabel->"In[7]:=",
+ CellID->583735835,ExpressionUUID->"285f401d-d6ad-e644-8540-e48d72fd80e7"],
+
+Cell[BoxData[
+ RowBox[{"emit", "[", 
+  RowBox[{"mul", "[", 
+   RowBox[{"a", ",", "b", ",", "c"}], "]"}], "]"}]], "Output",
+ CellLabel->"Out[7]=",
+ CellID->258464221,ExpressionUUID->"d6c37102-fe28-3d43-a335-e74b5b05f430"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["The corrected translator", "Section",
+ CellID->35933603,ExpressionUUID->"bd4a4f7e-b93b-5b44-800a-3509f4f738bd"],
+
+Cell["\<\
+The definition for rational numbers goes first and products accept any number \
+of factors:\
+\>", "Text",
+ CellID->784207337,ExpressionUUID->"d9374e8f-8726-3d4d-aa24-60e6d9bd6fce"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", "r_Rational", "]"}], ":=", 
+   RowBox[{"frac", "[", "r", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", 
+    RowBox[{"x_", "?", "NumberQ"}], "]"}], ":=", 
+   RowBox[{"num", "[", "x", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", "s_Symbol", "]"}], ":=", 
+   RowBox[{"var", "[", "s", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", 
+    RowBox[{"add", "[", 
+     RowBox[{"x_", ",", "y__"}], "]"}], "]"}], ":=", 
+   RowBox[{"sum", "[", 
+    RowBox[{"x", ",", "y"}], "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"emit", "[", 
+    RowBox[{"mul", "[", 
+     RowBox[{"x_", ",", "y__"}], "]"}], "]"}], ":=", 
+   RowBox[{"product", "[", 
+    RowBox[{"x", ",", "y"}], "]"}]}], ";"}]}], "Input",
+ CellLabel->"In[1]:=",
+ CellID->547200870,ExpressionUUID->"cc83767e-8718-c54c-bc74-5ac463f606e7"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"audit", "=", 
+   RowBox[{"RuleAudit", "[", 
+    RowBox[{"emit", ",", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"_", "?", "NumberQ"}], "|", "_Symbol", "|", 
+       RowBox[{"add", "[", 
+        RowBox[{"_", ",", "__"}], "]"}], "|", 
+       RowBox[{"mul", "[", 
+        RowBox[{"_", ",", "__"}], "]"}]}], "}"}]}], "]"}]}], ";"}], "\n", 
+ RowBox[{"audit", "[", 
+  RowBox[{"[", 
+   RowBox[{"{", 
+    RowBox[{"\"\<Unreachable\>\"", ",", "\"\<Undecided\>\"", 
+     ",", "\"\<Exhaustive\>\""}], "}"}], "]"}], "]"}]}], "Input",
+ CellLabel->"In[2]:=",
+ CellID->67943743,ExpressionUUID->"cd1cdd9e-27ff-f549-b45a-1411efd85570"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"Unreachable\"\>", "\[Rule]", 
+    RowBox[{"{", "}"}]}], ",", 
+   RowBox[{"\<\"Undecided\"\>", "\[Rule]", 
+    RowBox[{"{", "}"}]}], ",", 
+   RowBox[{"\<\"Exhaustive\"\>", "\[Rule]", "True"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellLabel->"Out[2]=",
+ CellID->281984327,ExpressionUUID->"035dc259-fea9-f840-b031-43956df04639"]
+}, Open  ]],
+
+Cell["\<\
+Every definition is used and every tree of the domain is handled. Only one \
+pair of definitions depends on the order:\
+\>", "Text",
+ CellID->736762591,ExpressionUUID->"50184e25-f365-054e-a512-0f316dcad27d"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"audit", "[", "\"\<Overlaps\>\"", "]"}]], "Input",
+ CellLabel->"In[3]:=",
+ CellID->426931343,ExpressionUUID->"bbc2c269-308c-824c-af5b-c90c8d32f720"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"\[LeftAssociation]", 
+   RowBox[{
+    RowBox[{"\<\"Rules\"\>", "\[Rule]", 
+     RowBox[{"{", 
+      RowBox[{"1", ",", "2"}], "}"}]}], ",", 
+    RowBox[{"\<\"Witness\"\>", "\[Rule]", 
+     RowBox[{"HoldComplete", "[", 
+      RowBox[{"emit", "[", 
+       FractionBox["5", "7"], "]"}], "]"}]}]}], "\[RightAssociation]"}], 
+  "}"}]], "Output",
+ CellLabel->"Out[3]=",
+ CellID->361645312,ExpressionUUID->"9d17c3ca-5d9f-db42-bbd3-f67fb3fa7dea"]
+}, Open  ]],
+
+Cell["\<\
+If the two numeric cases are separated, the order does not matter at all, and \
+an optimizer could dispatch on the head of the expression:\
+\>", "Text",
+ CellID->875595380,ExpressionUUID->"6385d64a-42ef-3b44-8fa9-dd7e6feefdf2"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"RuleAudit", "[", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"_Rational", "->", "1"}], ",", 
+     RowBox[{
+      RowBox[{"_", "?", "NumberQ"}], "->", "2"}], ",", 
+     RowBox[{"_Symbol", "->", "3"}], ",", 
+     RowBox[{
+      RowBox[{"add", "[", 
+       RowBox[{"_", ",", "__"}], "]"}], "->", "4"}], ",", 
+     RowBox[{
+      RowBox[{"mul", "[", 
+       RowBox[{"_", ",", "__"}], "]"}], "->", "5"}]}], "}"}], "]"}], 
+  "[", "\"\<OrderIndependent\>\"", "]"}]], "Input",
+ CellLabel->"In[4]:=",
+ CellID->743004715,ExpressionUUID->"cb880a9e-aa01-ad4d-ace8-55895fb6fbf3"],
+
+Cell[BoxData["False"], "Output",
+ CellLabel->"Out[4]=",
+ CellID->925189590,ExpressionUUID->"65833e11-a2e1-a34f-985d-c9c404f61bf3"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"RuleAudit", "[", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"_Rational", "->", "1"}], ",", 
+     RowBox[{
+      RowBox[{"Except", "[", 
+       RowBox[{"_Rational", ",", 
+        RowBox[{"_", "?", "NumberQ"}]}], "]"}], "->", "2"}], ",", 
+     RowBox[{"_Symbol", "->", "3"}], ",", 
+     RowBox[{
+      RowBox[{"add", "[", 
+       RowBox[{"_", ",", "__"}], "]"}], "->", "4"}], ",", 
+     RowBox[{
+      RowBox[{"mul", "[", 
+       RowBox[{"_", ",", "__"}], "]"}], "->", "5"}]}], "}"}], "]"}], 
+  "[", "\"\<OrderIndependent\>\"", "]"}]], "Input",
+ CellLabel->"In[5]:=",
+ CellID->450379430,ExpressionUUID->"28722ad3-823d-8e43-a19e-9a3709ca5ae0"],
+
+Cell[BoxData["True"], "Output",
+ CellLabel->"Out[5]=",
+ CellID->325057271,ExpressionUUID->"3ddd9df5-e927-5149-9f76-eaf0c8f372d6"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["A check by exhaustion", "Section",
+ CellID->667593314,ExpressionUUID->"10848618-7b2e-c244-b998-5b0d2b55658a"],
+
+Cell[TextData[{
+ "The proofs can be confronted with a direct computation. Take all \
+expressions with head ",
+ Cell[BoxData[
+ "f"], "InlineFormula",ExpressionUUID->"90be826f-db82-6947-b8f6-91f572a900f8"],
+ " or ",
+ Cell[BoxData[
+ "g"], "InlineFormula",ExpressionUUID->"863ed699-9cff-5c48-bb8b-7d4fbea6fe92"],
+ ", up to two arguments and a few atoms:"
+}], "Text",
+ CellID->865449748,ExpressionUUID->"06a7a14b-897f-d442-b5d0-1858f8855872"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"atoms", "=", 
+   RowBox[{"{", 
+    RowBox[{"0", ",", "1", ",", 
+     RowBox[{"-", "2"}], ",", 
+     RowBox[{"1", "/", "2"}], ",", "2.5", ",", 
+     RowBox[{"1", "+", 
+      RowBox[{"2", "I"}]}], ",", "\"\<s\>\"", ",", "a"}], "}"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"level1", "=", 
+   RowBox[{"Join", "[", 
+    RowBox[{"atoms", ",", 
+     RowBox[{"Flatten", "[", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"h", "@@@", 
+         RowBox[{"Tuples", "[", 
+          RowBox[{"atoms", ",", "n"}], "]"}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"h", ",", 
+          RowBox[{"{", 
+           RowBox[{"f", ",", "g"}], "}"}]}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"n", ",", "0", ",", "2"}], "}"}]}], "]"}], "]"}]}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{"Length", "[", "level1", "]"}]}], "Input",
+ CellLabel->"In[1]:=",
+ CellID->701252267,ExpressionUUID->"4464860c-1d7c-3342-87b0-f00e3d6e4f95"],
+
+Cell[BoxData["154"], "Output",
+ CellLabel->"Out[1]=",
+ CellID->548794179,ExpressionUUID->"9a320340-2ae2-594c-b2b0-54990c9a4a30"]
+}, Open  ]],
+
+Cell["A list of rules with dead and overlapping cases:", "Text",
+ CellID->720089049,ExpressionUUID->"5ae3e217-f1fe-7e4c-b898-b0b6f6fe2998"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"rules", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"f", "[", 
+       RowBox[{"_Integer", ",", "_"}], "]"}], "->", "1"}], ",", 
+     RowBox[{
+      RowBox[{"f", "[", 
+       RowBox[{"_", ",", 
+        RowBox[{"_", "?", "NumberQ"}]}], "]"}], "->", "2"}], ",", 
+     RowBox[{
+      RowBox[{"f", "[", 
+       RowBox[{
+        RowBox[{"_Integer", "|", "_String"}], ",", "_Integer"}], "]"}], "->", 
+      "3"}], ",", 
+     RowBox[{
+      RowBox[{"_", "?", "ExactNumberQ"}], "->", "4"}], ",", 
+     RowBox[{
+      RowBox[{"_Rational", "|", "_Integer"}], "->", "5"}], ",", 
+     RowBox[{
+      RowBox[{"f", "[", 
+       RowBox[{"_", ",", "__"}], "]"}], "->", "6"}], ",", 
+     RowBox[{
+      RowBox[{"g", "[", 
+       RowBox[{"___", ",", "_String"}], "]"}], "->", "7"}], ",", 
+     RowBox[{
+      RowBox[{"g", "[", 
+       RowBox[{"_", ",", "\"\<s\>\""}], "]"}], "->", "8"}]}], "}"}]}], 
+  ";"}], "\n", 
+ RowBox[{"RuleAuditPlot", "[", "rules", "]"}]}], "Input",
+ CellLabel->"In[2]:=",
+ CellID->120935626,ExpressionUUID->"a1f7f3b3-b5f4-1646-b585-2452dc2963ed"],
+
+Cell[BoxData[
+ GraphicsBox[{
+   {GrayLevel[0.72], AbsoluteThickness[1], 
+    BezierCurveBox[{{-0.22, -1}, {-0.55, -1}, {-0.55, -2}, {-0.22, -2}}], 
+    BezierCurveBox[{{-0.22, -1}, {-0.8934776359918591, -1}, \
+{-0.8934776359918591, -3}, {-0.22, -3}}], 
+    BezierCurveBox[{{-0.22, -1}, {-1.6968431224800264`, -1}, \
+{-1.6968431224800264`, -6}, {-0.22, -6}}], 
+    BezierCurveBox[{{-0.22, -2}, {-0.55, -2}, {-0.55, -3}, {-0.22, -3}}], 
+    BezierCurveBox[{{-0.22, -2}, {-1.4514587018501837`, -2}, \
+{-1.4514587018501837`, -6}, {-0.22, -6}}], 
+    BezierCurveBox[{{-0.22, -3}, {-1.1867181039860264`, -3}, \
+{-1.1867181039860264`, -6}, {-0.22, -6}}], 
+    BezierCurveBox[{{-0.22, -4}, {-0.55, -4}, {-0.55, -5}, {-0.22, -5}}], 
+    BezierCurveBox[{{-0.22, -7}, {-0.55, -7}, {-0.55, -8}, {-0.22, -8}}]}, 
+   {RGBColor[0.8, 0.24, 0.16], AbsoluteThickness[2], 
+    Arrowheads[{{0.022, 0.93}}], 
+    ArrowBox[BezierCurveBox[{{-0.22, -3}, {-0.55, -3}, {-0.55, -2}, {-0.22, \
+-2}}]], ArrowBox[
+     BezierCurveBox[{{-0.22, -5}, {-0.55, -5}, {-0.55, -4}, {-0.22, -4}}]], 
+    ArrowBox[BezierCurveBox[{{-0.22, -8}, {-0.55, -8}, {-0.55, -7}, {-0.22, \
+-7}}]]}, {
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -1}, 0.2], InsetBox[
+      StyleBox["1",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -1}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"f[_Integer, _]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. f[5, f]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -1}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -2}, 0.2], InsetBox[
+      StyleBox["2",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -2}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"f[_, _?NumberQ]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. f[f, 5]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -2}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.8, 0.24, 0.16], DiskBox[{0, -3}, 0.2], InsetBox[
+      StyleBox["3",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -3}], InsetBox[
+      TemplateBox[{
+        StyleBox[
+        "\"f[_Integer | _String, _Integer]\"", 13, FontFamily -> 
+         "Source Code Pro", 
+         GrayLevel[0.55], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"covered by 2\"", 11, Italic, 
+         RGBColor[0.8, 0.24, 0.16], StripOnInput -> False]},
+       "RowDefault"], {0.4, -3}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -4}, 0.2], InsetBox[
+      StyleBox["4",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -4}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"_?ExactNumberQ\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. 5\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -4}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.8, 0.24, 0.16], DiskBox[{0, -5}, 0.2], InsetBox[
+      StyleBox["5",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -5}], InsetBox[
+      TemplateBox[{
+        StyleBox[
+        "\"_Rational | _Integer\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.55], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"covered by 4\"", 11, Italic, 
+         RGBColor[0.8, 0.24, 0.16], StripOnInput -> False]},
+       "RowDefault"], {0.4, -5}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -6}, 0.2], InsetBox[
+      StyleBox["6",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -6}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"f[_, __]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. f[f, f]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -6}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.14, 0.3, 0.5], DiskBox[{0, -7}, 0.2], InsetBox[
+      StyleBox["7",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -7}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"g[___, _String]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"e.g. g[\\\"a\\\"]\"", 11, Italic, 
+         RGBColor[0.14, 0.3, 0.5], StripOnInput -> False]},
+       "RowDefault"], {0.4, -7}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.8, 0.24, 0.16], DiskBox[{0, -8}, 0.2], InsetBox[
+      StyleBox["8",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -8}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"g[_, \\\"s\\\"]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.55], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"covered by 7\"", 11, Italic, 
+         RGBColor[0.8, 0.24, 0.16], StripOnInput -> False]},
+       "RowDefault"], {0.4, -8}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}}, {}},
+  AspectRatio->Automatic,
+  ImageSize->480,
+  PlotRange->{{-2.1468431224800266`, 7.856249999999998}, {-8, -1}},
+  PlotRangePadding->{{0, 0}, {0.35, 0.35}}]], "Output",
+ CellLabel->"Out[2]=",
+ CellID->573217157,ExpressionUUID->"7dc7b58a-1bc1-ef44-b743-e287bca36abc"]
+}, Open  ]],
+
+Cell["Pruning removes the dead rules and no result changes:", "Text",
+ CellID->987324858,ExpressionUUID->"689a7e7d-babc-af43-950a-099bb21e4033"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"pruned", "=", 
+   RowBox[{"PruneRules", "[", "rules", "]"}]}], ";"}], "\n", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"Length", "[", "rules", "]"}], ",", 
+   RowBox[{"Length", "[", "pruned", "]"}], ",", 
+   RowBox[{
+    RowBox[{"Replace", "[", 
+     RowBox[{"level1", ",", "rules", ",", 
+      RowBox[{"{", "1", "}"}]}], "]"}], "===", 
+    RowBox[{"Replace", "[", 
+     RowBox[{"level1", ",", "pruned", ",", 
+      RowBox[{"{", "1", "}"}]}], "]"}]}]}], "}"}]}], "Input",
+ CellLabel->"In[3]:=",
+ CellID->103480295,ExpressionUUID->"8b9c28c0-126e-cf45-978f-12c067a0b940"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"8", ",", "5", ",", "True"}], "}"}]], "Output",
+ CellLabel->"Out[3]=",
+ CellID->690964162,ExpressionUUID->"a9ee91a3-ab50-e643-be48-b3582ff09fb0"]
+}, Open  ]],
+
+Cell["\<\
+The rules that act on some expression of the sample are exactly those that \
+the audit declares reachable:\
+\>", "Text",
+ CellID->562921457,ExpressionUUID->"809468ec-718f-7b4f-a20c-0ce49fe82fb8"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"Union", "[", 
+    RowBox[{"Cases", "[", 
+     RowBox[{
+      RowBox[{"Replace", "[", 
+       RowBox[{"level1", ",", "rules", ",", 
+        RowBox[{"{", "1", "}"}]}], "]"}], ",", 
+      RowBox[{"_Integer", "?", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"1", "<=", "#", "<=", "8"}], "&"}], ")"}]}]}], "]"}], "]"}], 
+   ",", 
+   RowBox[{"Complement", "[", 
+    RowBox[{
+     RowBox[{"Range", "[", "8", "]"}], ",", 
+     RowBox[{
+      RowBox[{"RuleAudit", "[", "rules", "]"}], "[", "\"\<Unreachable\>\"", 
+      "]"}]}], "]"}]}], "}"}]], "Input",
+ CellLabel->"In[4]:=",
+ CellID->914617127,ExpressionUUID->"6e2f27fd-bd43-2342-b445-06f9f5aa3f14"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2", ",", "4", ",", "6", ",", "7"}], "}"}], ",", 
+   RowBox[{"{", 
+    RowBox[{"1", ",", "2", ",", "4", ",", "6", ",", "7"}], "}"}]}], 
+  "}"}]], "Output",
+ CellLabel->"Out[4]=",
+ CellID->905565957,ExpressionUUID->"729ada8f-80ad-8241-8484-d0322da8e63c"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Domain of validity", "Section",
+ CellID->446822259,ExpressionUUID->"6816b5df-b5bb-da44-b12d-50ab422d0437"],
+
+Cell[TextData[{
+ "The results are statements about canonical expressions, evaluated without \
+side effects, and about rules applied in order. ",
+ Cell[BoxData[
+  RowBox[{"Real", "[", "2", "]"}]], "InlineFormula",ExpressionUUID->
+  "238f2f5d-199d-474c-b06d-1c17f9ddfa9b"],
+ " has head ",
+ Cell[BoxData[
+  ButtonBox["Real",
+   BaseStyle->"Link",
+   ButtonData->"paclet:ref/Real"]], "InlineFormula",ExpressionUUID->
+  "4ea47c70-b9a9-8746-9716-38c22b85d728"],
+ ", is not a number and is not canonical. A dead rule can still act on it:"
+}], "Text",
+ CellID->3166682,ExpressionUUID->"3be5a722-d1a1-7e40-9102-821731c090e8"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"r", "=", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"_", "?", "NumberQ"}], "->", "\"\<number\>\""}], ",", 
+     RowBox[{"_Real", "->", "\"\<real\>\""}]}], "}"}]}], ";"}], "\n", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"RuleAudit", "[", "r", "]"}], "[", "\"\<Unreachable\>\"", "]"}], ",", 
+   RowBox[{"Replace", "[", 
+    RowBox[{
+     RowBox[{"Real", "[", "2", "]"}], ",", "r"}], "]"}]}], "}"}]}], "Input",
+ CellLabel->"In[1]:=",
+ CellID->320335978,ExpressionUUID->"e472e06e-dfc1-e948-a069-b05fae169cb0"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{"{", "2", "}"}], ",", "\<\"real\"\>"}], "}"}]], "Output",
+ CellLabel->"Out[1]=",
+ CellID->639547484,ExpressionUUID->"a50d4cf5-350e-da46-8677-a2ddb11806d3"]
+}, Open  ]],
+
+Cell["\<\
+Conditions are never evaluated. They make a rule undecided unless it is dead \
+without them:\
+\>", "Text",
+ CellID->165690871,ExpressionUUID->"9623500a-d2ec-674e-b6b6-0dbe7cbaa644"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"RuleAuditPlot", "[", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{"x_Integer", ":>", 
+     RowBox[{"1", "/;", 
+      RowBox[{"x", ">", "0"}]}]}], ",", 
+    RowBox[{"_Integer", "->", "2"}], ",", 
+    RowBox[{"x_Integer", ":>", 
+     RowBox[{"3", "/;", 
+      RowBox[{"x", ">", "5"}]}]}]}], "}"}], "]"}]], "Input",
+ CellLabel->"In[2]:=",
+ CellID->620178935,ExpressionUUID->"5aa93bc6-fd67-4b4b-91af-6d446938893f"],
+
+Cell[BoxData[
+ GraphicsBox[{
+   {GrayLevel[0.72], AbsoluteThickness[1]}, 
+   {RGBColor[0.8, 0.24, 0.16], AbsoluteThickness[2], 
+    Arrowheads[{{0.022, 0.93}}], 
+    ArrowBox[BezierCurveBox[{{-0.22, -3}, {-0.55, -3}, {-0.55, -2}, {-0.22, \
+-2}}]]}, {
+    {RGBColor[0.87, 0.61, 0.11], DiskBox[{0, -1}, 0.2], InsetBox[
+      StyleBox["1",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -1}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"x_Integer\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"undecided: OpaqueUndecided\"", 11, Italic, 
+         RGBColor[0.87, 0.61, 0.11], StripOnInput -> False]},
+       "RowDefault"], {0.4, -1}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.87, 0.61, 0.11], DiskBox[{0, -2}, 0.2], InsetBox[
+      StyleBox["2",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -2}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"_Integer\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"undecided: OpaqueUndecided\"", 11, Italic, 
+         RGBColor[0.87, 0.61, 0.11], StripOnInput -> False]},
+       "RowDefault"], {0.4, -2}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.8, 0.24, 0.16], DiskBox[{0, -3}, 0.2], InsetBox[
+      StyleBox["3",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -3}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"x_Integer\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.55], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"covered by 2\"", 11, Italic, 
+         RGBColor[0.8, 0.24, 0.16], StripOnInput -> False]},
+       "RowDefault"], {0.4, -3}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}}, {}},
+  AspectRatio->Automatic,
+  ImageSize->332,
+  PlotRange->{{-1., 5.922916666666666}, {-3, -1}},
+  PlotRangePadding->{{0, 0}, {0.35, 0.35}}]], "Output",
+ CellLabel->"Out[2]=",
+ CellID->935864838,ExpressionUUID->"7414f96c-76b1-974d-bd20-9586d9dd14dc"]
+}, Open  ]],
+
+Cell["\<\
+Repeated names are not supported. The rule is undecided, and it is never used \
+as evidence:\
+\>", "Text",
+ CellID->764565468,ExpressionUUID->"6fe72328-2f8c-0943-a9e0-78ddabca7f4c"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"RuleAuditPlot", "[", 
+  RowBox[{"{", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"f", "[", 
+      RowBox[{"x_", ",", "x_"}], "]"}], "->", "1"}], ",", 
+    RowBox[{
+     RowBox[{"f", "[", 
+      RowBox[{"_", ",", "_"}], "]"}], "->", "2"}], ",", 
+    RowBox[{
+     RowBox[{"f", "[", 
+      RowBox[{"1", ",", "1"}], "]"}], "->", "3"}]}], "}"}], "]"}]], "Input",
+ CellLabel->"In[3]:=",
+ CellID->957715470,ExpressionUUID->"c4a364d7-893a-404e-837f-77287a1c8a02"],
+
+Cell[BoxData[
+ GraphicsBox[{
+   {GrayLevel[0.72], AbsoluteThickness[1], 
+    BezierCurveBox[{{-0.22, -2}, {-0.55, -2}, {-0.55, -3}, {-0.22, -3}}]}, 
+   {RGBColor[0.8, 0.24, 0.16], AbsoluteThickness[2], 
+    Arrowheads[{{0.022, 0.93}}], 
+    ArrowBox[BezierCurveBox[{{-0.22, -3}, {-0.55, -3}, {-0.55, -2}, {-0.22, \
+-2}}]]}, {
+    {RGBColor[0.87, 0.61, 0.11], DiskBox[{0, -1}, 0.2], InsetBox[
+      StyleBox["1",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -1}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"f[x_, x_]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"undecided: RepeatedPatternNames\"", 11, Italic, 
+         RGBColor[0.87, 0.61, 0.11], StripOnInput -> False]},
+       "RowDefault"], {0.4, -1}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.87, 0.61, 0.11], DiskBox[{0, -2}, 0.2], InsetBox[
+      StyleBox["2",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -2}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"f[_, _]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.1], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"undecided: UnsupportedEarlierRule\"", 11, Italic, 
+         RGBColor[0.87, 0.61, 0.11], StripOnInput -> False]},
+       "RowDefault"], {0.4, -2}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}, 
+    {RGBColor[0.8, 0.24, 0.16], DiskBox[{0, -3}, 0.2], InsetBox[
+      StyleBox["3",
+       StripOnInput->False,
+       LineColor->GrayLevel[1],
+       FrontFaceColor->GrayLevel[1],
+       BackFaceColor->GrayLevel[1],
+       GraphicsColor->GrayLevel[1],
+       FontSize->11,
+       FontWeight->Bold,
+       FontColor->GrayLevel[1]], {0, -3}], InsetBox[
+      TemplateBox[{
+        StyleBox["\"f[1, 1]\"", 13, FontFamily -> "Source Code Pro", 
+         GrayLevel[0.55], StripOnInput -> False], 
+        TemplateBox[{14}, "Spacer1"], 
+        StyleBox["\"covered by 2\"", 11, Italic, 
+         RGBColor[0.8, 0.24, 0.16], StripOnInput -> False]},
+       "RowDefault"], {0.4, -3}, NCache[
+      ImageScaled[{0, Rational[1, 2]}], ImageScaled[{0, 0.5}]]]}}, {}},
+  AspectRatio->Automatic,
+  ImageSize->363,
+  PlotRange->{{-1., 6.558333333333333}, {-3, -1}},
+  PlotRangePadding->{{0, 0}, {0.35, 0.35}}]], "Output",
+ CellLabel->"Out[3]=",
+ CellID->810716312,ExpressionUUID->"88e6976b-0b73-9940-b199-c13c3747a290"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{900, 691.8},
+WindowMargins->{{120.6, Automatic}, {Automatic, 0}},
+Visible->False,
+ShowCellBracket->Automatic,
+FrontEndVersion->"15.0 para Microsoft Windows (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"f718345e-205b-6e4f-ab20-1a0aef7b129c"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 142, 1, 70, "Title",ExpressionUUID->"60df8712-f083-ee4d-bd9d-50019d4520f6",
+ CellID->146044576],
+Cell[721, 25, 170, 3, 70, "Subtitle",ExpressionUUID->"adb45f6e-182c-084f-86a2-3eb4970f9a01",
+ CellID->147514677],
+Cell[894, 30, 114, 1, 70, "Author",ExpressionUUID->"3583f1af-44e9-4a47-a797-6d5ce4872d01",
+ CellID->684799884],
+Cell[CellGroupData[{
+Cell[1033, 35, 105, 1, 70, "Section",ExpressionUUID->"45224e9a-c8e9-c542-a228-293c8744da99",
+ CellID->95695206],
+Cell[1141, 38, 440, 7, 70, "Text",ExpressionUUID->"f959d0b0-665a-bd41-8265-b1cc59018070",
+ CellID->134411200],
+Cell[1584, 47, 757, 16, 70, "Text",ExpressionUUID->"635d0b94-6ccd-a14b-8bca-d27ad97049e4",
+ CellID->234904720],
+Cell[2344, 65, 189, 3, 70, "Input",ExpressionUUID->"d13aabc1-e14a-5d4b-9cdc-fbd7e53b9fc2",
+ CellID->931566015]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2570, 73, 124, 1, 70, "Section",ExpressionUUID->"e2404b89-7e04-a046-ba61-a74caafe2320",
+ CellID->480782006],
+Cell[2697, 76, 501, 12, 70, "Text",ExpressionUUID->"1850712d-6943-a943-93ce-efb3a994d86e",
+ CellID->769978585],
+Cell[3201, 90, 915, 29, 70, "Input",ExpressionUUID->"f35b049c-b2d9-2e48-9b21-5cb7170a0868",
+ CellID->930480991],
+Cell[4119, 121, 140, 1, 70, "Text",ExpressionUUID->"ea518a9a-2e88-5f42-9c54-232f322396ad",
+ CellID->974767473],
+Cell[CellGroupData[{
+Cell[4284, 126, 356, 9, 70, "Input",ExpressionUUID->"16652552-2b4d-7347-808e-e142c0c69e06",
+ CellID->140938671],
+Cell[4643, 137, 423, 11, 70, "Output",ExpressionUUID->"7d9656cf-72d7-1547-8734-dea640a1f48c",
+ CellID->834064535]
+}, Open  ]],
+Cell[5081, 151, 164, 3, 70, "Text",ExpressionUUID->"fde993f6-928b-e845-a71a-7da46e3ed398",
+ CellID->729429027],
+Cell[CellGroupData[{
+Cell[5270, 158, 178, 4, 70, "Input",ExpressionUUID->"f2974277-f8f6-b04d-8b6b-c6a617baa00a",
+ CellID->829144722],
+Cell[5451, 164, 176, 4, 70, "Output",ExpressionUUID->"ae9aabca-1297-644b-a9ee-b9a745ededf3",
+ CellID->360718138]
+}, Open  ]],
+Cell[5642, 171, 489, 10, 70, "Text",ExpressionUUID->"25ddf921-63eb-134c-b9f8-2bbc182685cf",
+ CellID->9490399],
+Cell[CellGroupData[{
+Cell[6156, 185, 238, 5, 70, "Input",ExpressionUUID->"3535ca41-625a-f84e-9d90-a72bf5b350b9",
+ CellID->535631270],
+Cell[6397, 192, 145, 2, 70, "Output",ExpressionUUID->"51bea4bc-43d8-1446-b698-435bd4712d00",
+ CellID->621344277]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[6579, 199, 241, 6, 70, "Input",ExpressionUUID->"66db80a2-9cf1-1346-ae74-ae39a77288c7",
+ CellID->220757190],
+Cell[6823, 207, 735, 19, 70, "Output",ExpressionUUID->"e1d00fa5-1609-4d4c-a7c7-9db36b940cfb",
+ CellID->172623851]
+}, Open  ]],
+Cell[7573, 229, 175, 3, 70, "Text",ExpressionUUID->"5fd6eeb0-3f98-b540-abd2-aab8ba9d0bcc",
+ CellID->42397308],
+Cell[CellGroupData[{
+Cell[7773, 236, 419, 11, 70, "Input",ExpressionUUID->"35f11d73-5b80-2549-a3f0-a8a9ac368719",
+ CellID->977961881],
+Cell[8195, 249, 4699, 111, 70, "Output",ExpressionUUID->"e88f2ab0-6a70-974a-beb1-4696b20eb51e",
+ CellID->439679172]
+}, Open  ]],
+Cell[12909, 363, 151, 1, 70, "Text",ExpressionUUID->"c33d6a1d-2678-5f4b-85b9-17886338c074",
+ CellID->455488539],
+Cell[CellGroupData[{
+Cell[13085, 368, 219, 5, 70, "Input",ExpressionUUID->"285f401d-d6ad-e644-8540-e48d72fd80e7",
+ CellID->583735835],
+Cell[13307, 375, 220, 5, 70, "Output",ExpressionUUID->"d6c37102-fe28-3d43-a335-e74b5b05f430",
+ CellID->258464221]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[13576, 386, 117, 1, 70, "Section",ExpressionUUID->"bd4a4f7e-b93b-5b44-800a-3509f4f738bd",
+ CellID->35933603],
+Cell[13696, 389, 190, 4, 70, "Text",ExpressionUUID->"d9374e8f-8726-3d4d-aa24-60e6d9bd6fce",
+ CellID->784207337],
+Cell[13889, 395, 916, 29, 70, "Input",ExpressionUUID->"cc83767e-8718-c54c-bc74-5ac463f606e7",
+ CellID->547200870],
+Cell[CellGroupData[{
+Cell[14830, 428, 659, 18, 70, "Input",ExpressionUUID->"cd1cdd9e-27ff-f549-b45a-1411efd85570",
+ CellID->67943743],
+Cell[15492, 448, 403, 10, 70, "Output",ExpressionUUID->"035dc259-fea9-f840-b031-43956df04639",
+ CellID->281984327]
+}, Open  ]],
+Cell[15910, 461, 217, 4, 70, "Text",ExpressionUUID->"50184e25-f365-054e-a512-0f316dcad27d",
+ CellID->736762591],
+Cell[CellGroupData[{
+Cell[16152, 469, 171, 3, 70, "Input",ExpressionUUID->"bbc2c269-308c-824c-af5b-c90c8d32f720",
+ CellID->426931343],
+Cell[16326, 474, 477, 13, 70, "Output",ExpressionUUID->"9d17c3ca-5d9f-db42-bbd3-f67fb3fa7dea",
+ CellID->361645312]
+}, Open  ]],
+Cell[16818, 490, 237, 4, 70, "Text",ExpressionUUID->"6385d64a-42ef-3b44-8fa9-dd7e6feefdf2",
+ CellID->875595380],
+Cell[CellGroupData[{
+Cell[17080, 498, 601, 17, 70, "Input",ExpressionUUID->"cb880a9e-aa01-ad4d-ace8-55895fb6fbf3",
+ CellID->743004715],
+Cell[17684, 517, 130, 2, 70, "Output",ExpressionUUID->"65833e11-a2e1-a34f-985d-c9c404f61bf3",
+ CellID->925189590]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[17851, 524, 676, 19, 70, "Input",ExpressionUUID->"28722ad3-823d-8e43-a19e-9a3709ca5ae0",
+ CellID->450379430],
+Cell[18530, 545, 129, 2, 70, "Output",ExpressionUUID->"3ddd9df5-e927-5149-9f76-eaf0c8f372d6",
+ CellID->325057271]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[18708, 553, 115, 1, 70, "Section",ExpressionUUID->"10848618-7b2e-c244-b998-5b0d2b55658a",
+ CellID->667593314],
+Cell[18826, 556, 437, 10, 70, "Text",ExpressionUUID->"06a7a14b-897f-d442-b5d0-1858f8855872",
+ CellID->865449748],
+Cell[CellGroupData[{
+Cell[19288, 570, 961, 28, 70, "Input",ExpressionUUID->"4464860c-1d7c-3342-87b0-f00e3d6e4f95",
+ CellID->701252267],
+Cell[20252, 600, 128, 2, 70, "Output",ExpressionUUID->"9a320340-2ae2-594c-b2b0-54990c9a4a30",
+ CellID->548794179]
+}, Open  ]],
+Cell[20395, 605, 139, 1, 70, "Text",ExpressionUUID->"5ae3e217-f1fe-7e4c-b898-b0b6f6fe2998",
+ CellID->720089049],
+Cell[CellGroupData[{
+Cell[20559, 610, 1108, 33, 70, "Input",ExpressionUUID->"a1f7f3b3-b5f4-1646-b585-2452dc2963ed",
+ CellID->120935626],
+Cell[21670, 645, 7524, 174, 70, "Output",ExpressionUUID->"7dc7b58a-1bc1-ef44-b743-e287bca36abc",
+ CellID->573217157]
+}, Open  ]],
+Cell[29209, 822, 144, 1, 70, "Text",ExpressionUUID->"689a7e7d-babc-af43-950a-099bb21e4033",
+ CellID->987324858],
+Cell[CellGroupData[{
+Cell[29378, 827, 600, 16, 70, "Input",ExpressionUUID->"8b9c28c0-126e-cf45-978f-12c067a0b940",
+ CellID->103480295],
+Cell[29981, 845, 184, 4, 70, "Output",ExpressionUUID->"a9ee91a3-ab50-e643-be48-b3582ff09fb0",
+ CellID->690964162]
+}, Open  ]],
+Cell[30180, 852, 205, 4, 70, "Text",ExpressionUUID->"809468ec-718f-7b4f-a20c-0ce49fe82fb8",
+ CellID->562921457],
+Cell[CellGroupData[{
+Cell[30410, 860, 707, 21, 70, "Input",ExpressionUUID->"6e2f27fd-bd43-2342-b445-06f9f5aa3f14",
+ CellID->914617127],
+Cell[31120, 883, 332, 9, 70, "Output",ExpressionUUID->"729ada8f-80ad-8241-8484-d0322da8e63c",
+ CellID->905565957]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[31501, 898, 112, 1, 70, "Section",ExpressionUUID->"6816b5df-b5bb-da44-b12d-50ab422d0437",
+ CellID->446822259],
+Cell[31616, 901, 616, 14, 70, "Text",ExpressionUUID->"3be5a722-d1a1-7e40-9102-821731c090e8",
+ CellID->3166682],
+Cell[CellGroupData[{
+Cell[32257, 919, 566, 16, 70, "Input",ExpressionUUID->"e472e06e-dfc1-e948-a069-b05fae169cb0",
+ CellID->320335978],
+Cell[32826, 937, 206, 5, 70, "Output",ExpressionUUID->"a50d4cf5-350e-da46-8677-a2ddb11806d3",
+ CellID->639547484]
+}, Open  ]],
+Cell[33047, 945, 191, 4, 70, "Text",ExpressionUUID->"9623500a-d2ec-674e-b6b6-0dbe7cbaa644",
+ CellID->165690871],
+Cell[CellGroupData[{
+Cell[33263, 953, 430, 12, 70, "Input",ExpressionUUID->"5aa93bc6-fd67-4b4b-91af-6d446938893f",
+ CellID->620178935],
+Cell[33696, 967, 2795, 66, 70, "Output",ExpressionUUID->"7414f96c-76b1-974d-bd20-9586d9dd14dc",
+ CellID->935864838]
+}, Open  ]],
+Cell[36506, 1036, 191, 4, 70, "Text",ExpressionUUID->"6fe72328-2f8c-0943-a9e0-78ddabca7f4c",
+ CellID->764565468],
+Cell[CellGroupData[{
+Cell[36722, 1044, 475, 14, 70, "Input",ExpressionUUID->"c4a364d7-893a-404e-837f-77287a1c8a02",
+ CellID->957715470],
+Cell[37200, 1060, 2879, 67, 70, "Output",ExpressionUUID->"88e6976b-0b73-9940-b199-c13c3747a290",
+ CellID->810716312]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

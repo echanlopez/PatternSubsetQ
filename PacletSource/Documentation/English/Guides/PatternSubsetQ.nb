@@ -1,0 +1,333 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     12168,        323]
+NotebookOptionsPosition[      7678,        227]
+NotebookOutlinePosition[      8249,        246]
+CellTagsIndexPosition[      8206,        243]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Certified Pattern Inclusion", "GuideTitle",
+ CellID->927990313,ExpressionUUID->"bb37a1d0-559b-fe4d-bc18-1176e53b3c75"],
+
+Cell["\<\
+PatternSubsetQ decides whether every canonical expression that matches one \
+pattern also matches another. A positive answer comes from a tree automaton \
+built from both patterns, and a negative one comes with a verified \
+counterexample. The same engine audits lists of rules and definitions: it \
+finds rules that can never be used, cases that no rule handles and pairs of \
+rules whose order matters. Functions supplied by the user are never evaluated.\
+\>", "GuideAbstract",
+ CellID->897214789,ExpressionUUID->"889bf23a-0427-eb42-929f-0cc04ab242e0"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["", "GuideFunctionsSection",
+ CellID->434108062,ExpressionUUID->"84dee032-cf55-ae4d-881f-13c699e7caaf"],
+
+Cell[CellGroupData[{
+
+Cell["Relations between patterns", "GuideFunctionsSubsection",
+ CellID->51696937,ExpressionUUID->"17fd354c-0609-5d4f-b4c2-e08606e0e5ba"],
+
+Cell[TextData[{
+ Cell[BoxData[
+  ButtonBox["PatternSubsetQ",
+   BaseStyle->"Link",
+   ButtonData->"paclet:EChanLopez/PatternSubsetQ/ref/PatternSubsetQ"]], 
+  "InlineGuideFunction",
+  TaggingRules->{"PageType" -> "Function"},ExpressionUUID->
+  "54ac3461-1ed3-834b-8636-a7517b0bb5fe"],
+ " \[LongDash] ",
+ "decide the inclusion of one pattern in another"
+}], "GuideText",
+ CellID->137510191,ExpressionUUID->"aae8e673-47f3-8742-b8ed-cf717359511a"],
+
+Cell[TextData[{
+ Cell[BoxData[
+  ButtonBox["PatternDisjointQ",
+   BaseStyle->"Link",
+   ButtonData->"paclet:EChanLopez/PatternSubsetQ/ref/PatternDisjointQ"]], 
+  "InlineGuideFunction",
+  TaggingRules->{"PageType" -> "Function"},ExpressionUUID->
+  "8913af0d-f576-3b42-9def-63311afa64d6"],
+ " \[LongDash] ",
+ "decide whether two patterns have a common match"
+}], "GuideText",
+ CellID->161596141,ExpressionUUID->"52b02b7e-33e2-4947-8b04-9bd5febb4ed0"]
+}, Open  ]],
+
+Cell["\t", "GuideDelimiter",
+ CellID->616476629,ExpressionUUID->"a2e86dec-1378-c044-aba9-1add93422087"],
+
+Cell[CellGroupData[{
+
+Cell["Audit of rules and definitions", "GuideFunctionsSubsection",
+ CellID->264146022,ExpressionUUID->"11836933-d383-c040-a06b-8a7c8ae8121f"],
+
+Cell[TextData[{
+ Cell[BoxData[
+  ButtonBox["RuleAudit",
+   BaseStyle->"Link",
+   ButtonData->"paclet:EChanLopez/PatternSubsetQ/ref/RuleAudit"]], 
+  "InlineGuideFunction",
+  TaggingRules->{"PageType" -> "Function"},ExpressionUUID->
+  "9ff67845-4a5a-8147-8d1e-f9068c78054d"],
+ " \[LongDash] ",
+ "unreachable rules, missing cases and overlaps"
+}], "GuideText",
+ CellID->854402134,ExpressionUUID->"6f7e24a9-2474-c04b-897d-689be78e2675"],
+
+Cell[TextData[{
+ Cell[BoxData[
+  ButtonBox["PruneRules",
+   BaseStyle->"Link",
+   ButtonData->"paclet:EChanLopez/PatternSubsetQ/ref/PruneRules"]], 
+  "InlineGuideFunction",
+  TaggingRules->{"PageType" -> "Function"},ExpressionUUID->
+  "6abd746f-330d-7d4c-9360-34047d260cd6"],
+ " \[LongDash] ",
+ "remove the rules proved unreachable"
+}], "GuideText",
+ CellID->700900768,ExpressionUUID->"0c0a2bd3-f3ba-a245-b93e-35c0b6d072f5"],
+
+Cell[TextData[{
+ Cell[BoxData[
+  ButtonBox["RuleAuditPlot",
+   BaseStyle->"Link",
+   ButtonData->"paclet:EChanLopez/PatternSubsetQ/ref/RuleAuditPlot"]], 
+  "InlineGuideFunction",
+  TaggingRules->{"PageType" -> "Function"},ExpressionUUID->
+  "d70a034c-877e-cb44-a6f4-62f6e05af6df"],
+ " \[LongDash] ",
+ "draw an audit"
+}], "GuideText",
+ CellID->726178264,ExpressionUUID->"c32e1558-d978-ee4c-9d4a-0cb925386d28"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Tech Notes", "GuideTutorialsSection",
+ CellID->415029837,ExpressionUUID->"c95167fd-34b9-8243-b6a4-c429e6c338b8"],
+
+Cell[TextData[ButtonBox["Pattern Inclusion: Universe, Automaton and \
+Guarantees",
+ BaseStyle->"Link",
+ ButtonData->
+  "paclet:EChanLopez/PatternSubsetQ/tutorial/PatternInclusion"]], \
+"GuideTutorial",
+ CellID->185055767,ExpressionUUID->"fb2afb7b-a801-154f-9677-eeae3faa35d6"],
+
+Cell[TextData[ButtonBox["PatternSubsetQ Release Notes",
+ BaseStyle->"Link",
+ ButtonData->
+  "paclet:EChanLopez/PatternSubsetQ/tutorial/ReleaseNotes"]], "GuideTutorial",
+ CellID->262841056,ExpressionUUID->"a216c694-da93-f543-b812-9d27a706ca11"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Related Links", "GuideRelatedLinksSection",
+ CellID->318340032,ExpressionUUID->"95db34fe-2464-ce4a-b1a1-dc624fdeb89e"],
+
+Cell[TextData[ButtonBox["GitHub repository echanlopez/PatternSubsetQ",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["https://github.com/echanlopez/PatternSubsetQ"], 
+   None}]], "GuideRelatedLinks",
+ CellID->337044645,ExpressionUUID->"154adb5b-f57a-0c4f-8e77-0413019d803b"],
+
+Cell[TextData[ButtonBox["Tree Automata Techniques and Applications (HAL \
+hal-03367725)",
+ BaseStyle->"Hyperlink",
+ ButtonData->{
+   URL["https://hal.inria.fr/hal-03367725"], None}]], "GuideRelatedLinks",
+ CellID->926393783,ExpressionUUID->"ae5e03e4-d25c-434b-8ad0-87bc02c6f646"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["Metadata", "MetadataSection",
+ CellID->516350044,ExpressionUUID->"a4808547-1c17-b646-b286-b77c32710d5d"],
+
+Cell[TextData[{
+ "New in: ",
+ Cell["1.0", "HistoryData",
+  CellTags->"New",ExpressionUUID->"34fbcffc-6387-9c42-97fa-194085cb6523"],
+ " | Modified in: ",
+ Cell[" ", "HistoryData",
+  CellTags->"Modified",ExpressionUUID->"b56888ca-4d2f-8448-9671-1661e59cbb42"],
+ " | Obsolete in: ",
+ Cell[" ", "HistoryData",
+  CellTags->"Obsolete",ExpressionUUID->"3e269f27-9e89-8b49-b4f4-d5384e6dd65c"]
+}], "History",
+ CellID->590063378,ExpressionUUID->"fa1912d6-9b49-6e49-8006-f19cc3bccc38"],
+
+Cell[CellGroupData[{
+
+Cell["Categorization", "CategorizationSection",
+ CellID->329826665,ExpressionUUID->"9d486013-5e2c-b943-9f8c-b2d83ca3eb6f"],
+
+Cell["Guide", "Categorization",
+ CellLabel->"Entity Type",
+ CellID->647785343,ExpressionUUID->"2fc513a3-e220-4141-a074-3e0498299b72"],
+
+Cell["EChanLopez/PatternSubsetQ", "Categorization",
+ CellLabel->"Paclet Name",
+ CellID->454068637,ExpressionUUID->"a5791df5-de02-e545-8914-40eb61a87c18"],
+
+Cell["EChanLopez`PatternSubsetQ`", "Categorization",
+ CellLabel->"Context",
+ CellID->583183415,ExpressionUUID->"af161a10-f98b-f346-9d5d-cd46b6985b23"],
+
+Cell["EChanLopez/PatternSubsetQ/guide/PatternSubsetQ", "Categorization",
+ CellLabel->"URI",
+ CellID->976857762,ExpressionUUID->"fde547b2-b0a9-3b44-9d5f-3997e1150764"]
+}, Closed]],
+
+Cell[CellGroupData[{
+
+Cell["Keywords", "KeywordsSection",
+ CellID->947262864,ExpressionUUID->"333bfca6-7681-3848-a129-80901ad23c93"],
+
+Cell["pattern matching", "Keywords",
+ CellID->315011392,ExpressionUUID->"362d9723-3f60-9247-9f6a-8c71b73a2747"],
+
+Cell["pattern inclusion", "Keywords",
+ CellID->282781073,ExpressionUUID->"e8fce453-0897-d84c-b48c-689f306db79e"],
+
+Cell["tree automata", "Keywords",
+ CellID->622469223,ExpressionUUID->"605e0363-4f25-b249-ab8b-5567c847dd86"],
+
+Cell["unreachable rules", "Keywords",
+ CellID->410555201,ExpressionUUID->"9c813278-44f3-d047-879b-fffc4b0522e3"],
+
+Cell["exhaustiveness", "Keywords",
+ CellID->628990134,ExpressionUUID->"376179ba-f122-eb41-86c4-8ed6f1adb9fc"],
+
+Cell["code analysis", "Keywords",
+ CellID->149054896,ExpressionUUID->"fd7772e0-c1d0-8a4d-8b36-3575a91e81c1"]
+}, Closed]]
+}, Open  ]]
+},
+WindowSize->{582.6, 575.4},
+WindowMargins->{{279, Automatic}, {Automatic, 40.199999999999996`}},
+Visible->False,
+TaggingRules-><|"Paclet" -> "EChanLopez/PatternSubsetQ"|>,
+FrontEndVersion->"15.0 para Microsoft Windows (64-bit) (July 2, 2026)",
+StyleDefinitions->FrontEnd`FileName[{"Wolfram"}, "GuidePageStylesExt.nb", 
+  CharacterEncoding -> "UTF-8"],
+ExpressionUUID->"ce5a3fb6-027e-9a45-a34a-0161e2174dfa"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 124, 1, 70, "GuideTitle",ExpressionUUID->"bb37a1d0-559b-fe4d-bc18-1176e53b3c75",
+ CellID->927990313],
+Cell[703, 25, 564, 8, 70, "GuideAbstract",ExpressionUUID->"889bf23a-0427-eb42-929f-0cc04ab242e0",
+ CellID->897214789]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[1304, 38, 108, 1, 70, "GuideFunctionsSection",ExpressionUUID->"84dee032-cf55-ae4d-881f-13c699e7caaf",
+ CellID->434108062],
+Cell[CellGroupData[{
+Cell[1437, 43, 136, 1, 70, "GuideFunctionsSubsection",ExpressionUUID->"17fd354c-0609-5d4f-b4c2-e08606e0e5ba",
+ CellID->51696937],
+Cell[1576, 46, 443, 11, 70, "GuideText",ExpressionUUID->"aae8e673-47f3-8742-b8ed-cf717359511a",
+ CellID->137510191],
+Cell[2022, 59, 448, 11, 70, "GuideText",ExpressionUUID->"52b02b7e-33e2-4947-8b04-9bd5febb4ed0",
+ CellID->161596141]
+}, Open  ]],
+Cell[2485, 73, 103, 1, 70, "GuideDelimiter",ExpressionUUID->"a2e86dec-1378-c044-aba9-1add93422087",
+ CellID->616476629],
+Cell[CellGroupData[{
+Cell[2613, 78, 141, 1, 70, "GuideFunctionsSubsection",ExpressionUUID->"11836933-d383-c040-a06b-8a7c8ae8121f",
+ CellID->264146022],
+Cell[2757, 81, 432, 11, 70, "GuideText",ExpressionUUID->"6f7e24a9-2474-c04b-897d-689be78e2675",
+ CellID->854402134],
+Cell[3192, 94, 424, 11, 70, "GuideText",ExpressionUUID->"0c0a2bd3-f3ba-a245-b93e-35c0b6d072f5",
+ CellID->700900768],
+Cell[3619, 107, 408, 11, 70, "GuideText",ExpressionUUID->"c32e1558-d978-ee4c-9d4a-0cb925386d28",
+ CellID->726178264]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4076, 124, 118, 1, 70, "GuideTutorialsSection",ExpressionUUID->"c95167fd-34b9-8243-b6a4-c429e6c338b8",
+ CellID->415029837],
+Cell[4197, 127, 276, 6, 70, "GuideTutorial",ExpressionUUID->"fb2afb7b-a801-154f-9677-eeae3faa35d6",
+ CellID->185055767],
+Cell[4476, 135, 243, 4, 70, "GuideTutorial",ExpressionUUID->"a216c694-da93-f543-b812-9d27a706ca11",
+ CellID->262841056]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4756, 144, 124, 1, 70, "GuideRelatedLinksSection",ExpressionUUID->"95db34fe-2464-ce4a-b1a1-dc624fdeb89e",
+ CellID->318340032],
+Cell[4883, 147, 275, 5, 70, "GuideRelatedLinks",ExpressionUUID->"154adb5b-f57a-0c4f-8e77-0413019d803b",
+ CellID->337044645],
+Cell[5161, 154, 279, 5, 70, "GuideRelatedLinks",ExpressionUUID->"ae5e03e4-d25c-434b-8ad0-87bc02c6f646",
+ CellID->926393783]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[5477, 164, 110, 1, 70, "MetadataSection",ExpressionUUID->"a4808547-1c17-b646-b286-b77c32710d5d",
+ CellID->516350044],
+Cell[5590, 167, 474, 11, 70, "History",ExpressionUUID->"fa1912d6-9b49-6e49-8006-f19cc3bccc38",
+ CellID->590063378],
+Cell[CellGroupData[{
+Cell[6089, 182, 122, 1, 70, "CategorizationSection",ExpressionUUID->"9d486013-5e2c-b943-9f8c-b2d83ca3eb6f",
+ CellID->329826665],
+Cell[6214, 185, 133, 2, 70, "Categorization",ExpressionUUID->"2fc513a3-e220-4141-a074-3e0498299b72",
+ CellID->647785343],
+Cell[6350, 189, 153, 2, 70, "Categorization",ExpressionUUID->"a5791df5-de02-e545-8914-40eb61a87c18",
+ CellID->454068637],
+Cell[6506, 193, 150, 2, 70, "Categorization",ExpressionUUID->"af161a10-f98b-f346-9d5d-cd46b6985b23",
+ CellID->583183415],
+Cell[6659, 197, 166, 2, 70, "Categorization",ExpressionUUID->"fde547b2-b0a9-3b44-9d5f-3997e1150764",
+ CellID->976857762]
+}, Closed]],
+Cell[CellGroupData[{
+Cell[6862, 204, 110, 1, 70, "KeywordsSection",ExpressionUUID->"333bfca6-7681-3848-a129-80901ad23c93",
+ CellID->947262864],
+Cell[6975, 207, 111, 1, 70, "Keywords",ExpressionUUID->"362d9723-3f60-9247-9f6a-8c71b73a2747",
+ CellID->315011392],
+Cell[7089, 210, 112, 1, 70, "Keywords",ExpressionUUID->"e8fce453-0897-d84c-b48c-689f306db79e",
+ CellID->282781073],
+Cell[7204, 213, 108, 1, 70, "Keywords",ExpressionUUID->"605e0363-4f25-b249-ab8b-5567c847dd86",
+ CellID->622469223],
+Cell[7315, 216, 112, 1, 70, "Keywords",ExpressionUUID->"9c813278-44f3-d047-879b-fffc4b0522e3",
+ CellID->410555201],
+Cell[7430, 219, 109, 1, 70, "Keywords",ExpressionUUID->"376179ba-f122-eb41-86c4-8ed6f1adb9fc",
+ CellID->628990134],
+Cell[7542, 222, 108, 1, 70, "Keywords",ExpressionUUID->"fd7772e0-c1d0-8a4d-8b36-3575a91e81c1",
+ CellID->149054896]
+}, Closed]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

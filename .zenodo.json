@@ -1,0 +1,15 @@
+{
+  "title": "PatternSubsetQ: Certified Inclusion of Wolfram Language Patterns and Audit of Rules",
+  "upload_type": "software",
+  "description": "<p><strong>PatternSubsetQ</strong> is a Wolfram Language paclet (<code>EChanLopez/PatternSubsetQ</code>) that decides whether every canonical expression that matches one pattern also matches another. Positive answers come from a tree automaton with hedge transitions built from both patterns, negative answers carry a counterexample, and the remaining cases are reported as undecided with their reason. The same engine audits lists of rules and definitions: it finds rules that can never be used, cases that no rule handles and pairs of rules whose order matters. The paclet contains 5 documented functions, a guide page, a tech note on the theory, a test suite and an executable example notebook.</p>",
+  "creators": [
+    {
+      "name": "Chan-López, Ramón Eduardo",
+      "affiliation": "Secretaría de Ciencia, Humanidades, Tecnología e Innovación (SECIHTI); División Académica de Ciencias Básicas, Universidad Juárez Autónoma de Tabasco",
+      "orcid": "0009-0003-7712-7907"
+    }
+  ],
+  "license": "MIT",
+  "keywords": ["Wolfram Language", "Mathematica", "paclet", "pattern matching", "pattern inclusion", "tree automata", "unreachable rules", "exhaustiveness", "code analysis"],
+  "language": "eng"
+}
