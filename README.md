@@ -63,7 +63,7 @@ and the inclusion $L(p^{+}) \subseteq L(q^{-})$ proves $L(p) \subseteq L(q)$, wh
 **Audit of rules.** For the rules $p_1 \to r_1, \dots, p_n \to r_n$ and a domain $C$, the rule $i$ is unreachable, and the list is exhaustive, when
 
 $$
-L(p_i) \cap C \subseteq \bigcup_{j<i} L(p_j)
+L(p_i) \cap C \subseteq \bigcup_{j \lt i} L(p_j)
 \qquad\text{and}\qquad
 C \subseteq \bigcup_{j=1}^{n} L(p_j) .
 $$
