@@ -15,7 +15,7 @@ Certified inclusion of Wolfram Language patterns, with an audit of rule lists an
 ___
 
 ## 📦 PatternSubsetQ
-<p align="center"> <img src="assets/patternsubsetq_logo.png" alt="PatternSubsetQ logo" width="760"/> </p> <p align="left"> <b>The two questions of the paclet: a pattern whose matches lie inside those of another one, and a witness that shows when the converse fails.</b> </p>
+<p align="center"> <img src="./assets/patternsubsetq_logo.png" alt="PatternSubsetQ logo" width="760"/> </p> <p align="left"> <b>The two questions of the paclet: a pattern whose matches lie inside those of another one, and a witness that shows when the converse fails.</b> </p>
 
 ___
 
@@ -202,7 +202,7 @@ RuleAuditPlot[emit, {_?NumberQ | _Symbol | add[_, __] | mul[_, __]}]
 ```
 
 <p align="center">
-  <img src="docs/rule_audit_translator.png" alt="Audit of the definitions of a code generator" width="440">
+  <img src="./docs/rule_audit_translator.png" alt="Audit of the definitions of a code generator" width="440">
 </p>
 
 The definition for rational numbers is never used, and products with three factors are not handled. The notebook `Examples/PatternSubsetQ_RuleAudit.nb` develops this example, repairs the generator, and checks an audit against a direct computation.
@@ -210,13 +210,13 @@ The definition for rational numbers is never used, and products with three facto
 ## 🖼️ Gallery
 
 <p align="center">
-  <img src="docs/rule_audit_overlaps.png" alt="Audit of a list of eight rules" width="430">
-  <img src="docs/numeric_lattice.png" alt="Order of inclusion of the numeric patterns" width="400">
+  <img src="./docs/rule_audit_overlaps.png" alt="Audit of a list of eight rules" width="430">
+  <img src="./docs/numeric_lattice.png" alt="Order of inclusion of the numeric patterns" width="400">
 </p>
 <p align="left"><b>Left:</b> audit of a list of eight rules. Red arrows join each dead rule with the rules that cover it, and gray arcs join the rules whose order matters. <b>Right:</b> order of inclusion of the numeric patterns, computed with <code>PatternSubsetQ</code>.</p>
 
 <p align="center">
-  <img src="docs/guide_page.png" alt="Guide page of the paclet" width="560">
+  <img src="./docs/guide_page.png" alt="Guide page of the paclet" width="560">
 </p>
 <p align="left"><b>The guide page</b> of the paclet in the Documentation Center.</p>
 
